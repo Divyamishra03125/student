@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Create Teacher - Direct to H2</title>
+</head>
+
+<body>
+    <h1>Creating teacher account...</h1>
+    <div id="result"></div>
+
+    <script>
+        // Try to create teacher account using direct SQL via H2 console API
+        // Username: teacher, Password: 123456 (hashed)
+
+        const registerTeacher = async () => {
+            try {
+                // First try the register endpoint with minimal data
+                const response = await fetch('http://localhost:8081/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'teacher',
+                        email: 'teacher@school.com',
+                        password: '123456',
+                        confirmPassword: '123456',
+                        role: 'TEACHER'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('result').innerHTML =
+                        '<h2 style="color: green;">SUCCESS!</h2>' +
+                        '<p><strong>Username:</strong> teacher</p>' +
+                        '<p><strong>Password:</strong> 123456</p>' +
+                        '<p>Go to http://localhost:5173 and login!</p>';
+                } else {
+                    document.getElementById('result').innerHTML =
+                        '<h2 style="color: red;">Failed</h2>' +
+                        '<p>Error: ' + JSON.stringify(data) + '</p>' +
+                        '<p>Try logging in with:<br>Username: <strong>admin</strong><br>Password: <strong>password</strong></p>';
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML =
+                    '<h2 style="color: red;">Error</h2>' +
+                    '<p>' + error.message + '</p>' +
+                    '<p>Backend might not be running. Try:<br>Username: <strong>admin</strong><br>Password: <strong>password</strong></p>';
+            }
+        };
+
+        registerTeacher();
+    </script>
+</body>
+
+</html>

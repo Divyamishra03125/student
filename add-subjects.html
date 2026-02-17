@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Subjects - Student Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .subject-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .subject-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .subject-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .subject-code {
+            color: #667eea;
+            font-family: monospace;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, .3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📚 Add Subjects</h1>
+        <p>This will add the 6 default subjects to the database so teachers can assign marks.</p>
+
+        <div class="subject-list">
+            <div class="subject-item">
+                <span class="subject-name">Mathematics</span>
+                <span class="subject-code">MATH</span>
+            </div>
+            <div class="subject-item">
+                <span class="subject-name">Hindi</span>
+                <span class="subject-code">HINDI</span>
+            </div>
+            <div class="subject-item">
+                <span class="subject-name">Physics</span>
+                <span class="subject-code">PHY</span>
+            </div>
+            <div class="subject-item">
+                <span class="subject-name">Chemistry</span>
+                <span class="subject-code">CHEM</span>
+            </div>
+            <div class="subject-item">
+                <span class="subject-name">Biology</span>
+                <span class="subject-code">BIO</span>
+            </div>
+            <div class="subject-item">
+                <span class="subject-name">English</span>
+                <span class="subject-code">ENG</span>
+            </div>
+        </div>
+
+        <button id="addBtn" onclick="addSubjects()">Add Subjects to Database</button>
+
+        <div id="message" style="display:none;"></div>
+    </div>
+
+    <script>
+        const subjects = [
+            { name: 'Mathematics', code: 'MATH' },
+            { name: 'Hindi', code: 'HINDI' },
+            { name: 'Physics', code: 'PHY' },
+            { name: 'Chemistry', code: 'CHEM' },
+            { name: 'Biology', code: 'BIO' },
+            { name: 'English', code: 'ENG' }
+        ];
+
+        async function addSubjects() {
+            const btn = document.getElementById('addBtn');
+            const messageDiv = document.getElementById('message');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Adding subjects...';
+            messageDiv.style.display = 'none';
+
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (const subject of subjects) {
+                try {
+                    const response = await fetch('http://localhost:8081/api/subject', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(subject)
+                    });
+
+                    if (response.ok) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                        console.error(`Failed to add ${subject.name}:`, await response.text());
+                    }
+                } catch (error) {
+                    errorCount++;
+                    console.error(`Error adding ${subject.name}:`, error);
+                }
+            }
+
+            btn.disabled = false;
+            btn.textContent = 'Add Subjects to Database';
+
+            messageDiv.style.display = 'block';
+            if (successCount === subjects.length) {
+                messageDiv.className = 'message success';
+                messageDiv.innerHTML = `✅ Success! All ${successCount} subjects added to the database!<br><br>You can now close this page and refresh the Teacher Portal - the subject dropdown will now show all subjects!`;
+            } else if (successCount > 0) {
+                messageDiv.className = 'message success';
+                messageDiv.innerHTML = `✅ Added ${successCount} subjects. ${errorCount} failed (they might already exist).<br><br>Refresh the Teacher Portal to see the subjects in the dropdown!`;
+            } else {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = `❌ Failed to add subjects. Make sure the backend is running on http://localhost:8081`;
+            }
+        }
+    </script>
+</body>
+
+</html>
