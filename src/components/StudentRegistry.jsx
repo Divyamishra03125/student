@@ -6,48 +6,39 @@ import { studentService, subjectService, authService } from '../services/api';
 const DEFAULT_SUBJECTS = [
   { id: 1, name: 'Mathematics', code: 'MATH' },
   { id: 2, name: 'Hindi', code: 'HINDI' },
-  { id: 3, name: 'Physics', code: 'PHY' },
-  { id: 4, name: 'Chemistry', code: 'CHEM' },
-  { id: 5, name: 'Biology', code: 'BIO' },
-  { id: 6, name: 'English', code: 'ENG' }
+  { id: 3, name: 'English', code: 'ENG' },
+  { id: 4, name: 'Science', code: 'SCI' },
+  { id: 5, name: 'Social Science', code: 'SST' },
+  { id: 6, name: 'History', code: 'HIST' },
+  { id: 7, name: 'Geography', code: 'GEOG' },
+  { id: 8, name: 'Civics', code: 'CIV' },
+  { id: 9, name: 'Computer', code: 'COMP' },
+  { id: 10, name: 'Sanskrit', code: 'SANS' },
+  { id: 11, name: 'Art Education', code: 'ART' },
+  { id: 12, name: 'Physical Education', code: 'PE' },
+  { id: 13, name: 'Physics', code: 'PHY' },
+  { id: 14, name: 'Chemistry', code: 'CHEM' },
+  { id: 15, name: 'Biology', code: 'BIO' },
+  { id: 16, name: 'Political Science', code: 'POL' },
+  { id: 17, name: 'Economics', code: 'ECO' },
+  { id: 18, name: 'Information Technology', code: 'IT' }
 ];
 
+const NUMERIC_CLASSES = Array.from({ length: 12 }, (_, i) => (i + 1).toString());
+
 export default function StudentRegistry() {
-  const [student, setStudent] = useState({ name: '', email: '', phone: '', address: '' });
-  const [selectedSubjects, setSelectedSubjects] = useState([]);
-  const [subjects, setSubjects] = useState(DEFAULT_SUBJECTS); // Start with default subjects
+  const [student, setStudent] = useState({
+    name: '',
+    studentClass: '',
+  });
+
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [registered, setRegistered] = useState(false);
 
-  // Try to load subjects from backend, fallback to defaults
-  useEffect(() => {
-    const loadSubjects = async () => {
-      try {
-        const data = await subjectService.getAllSubjects();
-        if (Array.isArray(data) && data.length > 0) {
-          setSubjects(data);
-        }
-        // If backend returns empty or fails, keep DEFAULT_SUBJECTS
-      } catch (error) {
-        // Keep DEFAULT_SUBJECTS on error
-        console.log('Using default subjects (backend not available)');
-      }
-    };
-    loadSubjects();
-  }, []);
-
   const handleStudentChange = (e) => {
     const { name, value } = e.target;
     setStudent(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubjectToggle = (subjectId) => {
-    setSelectedSubjects(prev =>
-      prev.includes(subjectId)
-        ? prev.filter(id => id !== subjectId)
-        : [...prev, subjectId]
-    );
   };
 
   const handleRegister = async (e) => {
@@ -56,40 +47,37 @@ export default function StudentRegistry() {
     setMessage('');
 
     try {
-      // Register as student user (no specific role, defaults to USER)
-      const username = student.email.split('@')[0] + '_' + Date.now();
-      const password = 'Temp@' + Math.random().toString(36).slice(-8);
+      // Create transparent auth account
+      const uniqueId = Date.now();
+      const tempUser = `student_${uniqueId}`;
+      const tempEmail = `${tempUser}@school.com`;
+      const tempPass = 'Student@123';
 
-      // First, auto-register the student account
-      const authResponse = await authService.register(
-        username,
-        student.email,
-        password,
-        password,
-        'USER'
-      );
+      const registrationInfo = { ...student }; // Keep copy for success message
+
+      const authResponse = await authService.register(tempUser, tempEmail, tempPass, tempPass, 'USER');
 
       if (authResponse.token) {
-        // Now create the student record with the token
         const studentData = {
-          name: student.name,
-          email: student.email,
-          phone: student.phone,
-          address: student.address
+          name: registrationInfo.name.trim(),
+          studentClass: registrationInfo.studentClass.trim(),
+          studentNumber: uniqueId.toString(),
+          email: tempEmail,
+          admissionNumber: `ADM${uniqueId}`,
+          parentName: 'N/A',
+          dob: '2010-01-01',
+          gender: 'Not Specified'
         };
 
         const createdStudent = await studentService.createStudent(studentData, authResponse.token);
 
         if (createdStudent && createdStudent.id) {
-          setMessage(`✓ Registration successful! Your username: ${username}`);
-          setStudent({ name: '', email: '', phone: '', address: '' });
-          setSelectedSubjects([]);
+          setMessage(`✓ Successfully Enrolled! You can now login as "${registrationInfo.name}" in Class ${registrationInfo.studentClass}.`);
+          setStudent({ name: '', studentClass: '' });
           setRegistered(true);
         } else {
           setMessage('Failed to create student record');
         }
-      } else {
-        setMessage(authResponse.message || 'Registration failed');
       }
     } catch (error) {
       setMessage('Error: ' + (error.message || 'Registration failed'));
@@ -99,91 +87,60 @@ export default function StudentRegistry() {
   };
 
   return (
-    <div className="registry-container">
+    <div className="registry-container animate-fade-in">
       <div className="registry-header">
-        <h2>Student Registration</h2>
-        <p>Register as a student and select your subjects</p>
+        <img
+          src="https://digitallearning.eletsonline.com/wp-content/uploads/2020/07/Kendriya-Vidyalaya-Sangathan.jpg"
+          alt="KVS Logo"
+          className="logo-round"
+        />
+        <h2>Instant Student Enrollment</h2>
+        <p>Register using just your name and class</p>
       </div>
 
       {registered ? (
-        <div className="success-message">
-          {message}
+        <div className="success-message animate-fade-in" style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: '4rem', marginBottom: '1rem', animation: 'bounce 1s' }}>🎉</div>
+          <h3 style={{ color: '#22c55e', marginBottom: '0.5rem' }}>Registration Successful!</h3>
+          <p>{message}</p>
           <button className="btn btn-primary" onClick={() => window.location.reload()}>
-            Back to Form
+            Register Another Student
           </button>
         </div>
       ) : (
         <form onSubmit={handleRegister} className="registry-form">
           <div className="form-group">
-            <label>Name *</label>
+            <label>Student Full Name</label>
             <input
               type="text"
               name="name"
               value={student.name}
               onChange={handleStudentChange}
-              placeholder="Full Name"
+              placeholder="e.g. Divya Mishra"
               required
             />
           </div>
 
           <div className="form-group">
-            <label>Email *</label>
-            <input
-              type="email"
-              name="email"
-              value={student.email}
+            <label>Class</label>
+            <select
+              name="studentClass"
+              value={student.studentClass}
               onChange={handleStudentChange}
-              placeholder="your@email.com"
               required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Phone</label>
-            <input
-              type="tel"
-              name="phone"
-              value={student.phone}
-              onChange={handleStudentChange}
-              placeholder="Phone Number"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Address</label>
-            <input
-              type="text"
-              name="address"
-              value={student.address}
-              onChange={handleStudentChange}
-              placeholder="Your Address"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Select Subjects</label>
-            <div className="subjects-list">
-              {subjects.length > 0 ? (
-                subjects.map(subject => (
-                  <label key={subject.id} className="subject-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={selectedSubjects.includes(subject.id)}
-                      onChange={() => handleSubjectToggle(subject.id)}
-                    />
-                    <span>{subject.name} ({subject.code})</span>
-                  </label>
-                ))
-              ) : (
-                <p className="no-subjects">No subjects available</p>
-              )}
-            </div>
+              className="form-control"
+            >
+              <option value="">-- Select Class --</option>
+              {Array.from({ length: 12 }, (_, i) => (i + 1).toString()).map((cls) => (
+                <option key={cls} value={cls}>Class {cls}</option>
+              ))}
+            </select>
           </div>
 
           {message && <div className={`message ${message.includes('✓') ? 'success' : 'error'}`}>{message}</div>}
 
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? 'Registering...' : 'Register'}
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '1.5rem' }} disabled={loading}>
+            {loading ? 'Processing...' : 'Complete Registration'}
           </button>
         </form>
       )}

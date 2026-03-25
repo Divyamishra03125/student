@@ -6,10 +6,12 @@ com\divyamishra\RestApi\exception\GlobalExceptionHandler.class
 com\divyamishra\RestApi\service\SubjectService.class
 com\divyamishra\RestApi\dto\AuthResponseDto.class
 com\divyamishra\RestApi\RestApiApplication.class
+com\divyamishra\RestApi\loader\DataInitializer.class
 com\divyamishra\RestApi\security\JwtAuthenticationFilter.class
 com\divyamishra\RestApi\dto\AddStudentRequestDto.class
 com\divyamishra\RestApi\dto\StudentDto.class
 com\divyamishra\RestApi\util\JwtUtil.class
+com\divyamishra\RestApi\dto\UserDto.class
 com\divyamishra\RestApi\controller\AuthController.class
 com\divyamishra\RestApi\entity\Subject.class
 com\divyamishra\RestApi\exception\ResourceNotFoundException.class

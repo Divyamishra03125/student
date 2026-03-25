@@ -31,8 +31,7 @@ public class AuthController {
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
-                    new AuthResponseDto(null, e.getMessage(), null, null)
-            );
+                    new AuthResponseDto(null, e.getMessage(), null, null));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
@@ -48,8 +47,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
-                    new AuthResponseDto(null, e.getMessage(), null, null)
-            );
+                    new AuthResponseDto(null, e.getMessage(), null, null));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
@@ -67,8 +65,7 @@ public class AuthController {
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
-                    new AuthResponseDto(null, e.getMessage(), null, null)
-            );
+                    new AuthResponseDto(null, e.getMessage(), null, null));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
@@ -84,6 +81,25 @@ public class AuthController {
             String token = authHeader.substring(7);
             authService.logout(token);
             return ResponseEntity.ok("Logout successful");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/teachers/exists")
+    public ResponseEntity<Boolean> checkTeachersExist() {
+        try {
+            boolean exists = authService.hasTeachers();
+            return ResponseEntity.ok(exists);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(false);
+        }
+    }
+
+    @GetMapping("/users")
+    public ResponseEntity<java.util.List<com.divyamishra.RestApi.dto.UserDto>> getAllUsers() {
+        try {
+            return ResponseEntity.ok(authService.getAllUsers());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }

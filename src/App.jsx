@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import StudentRegistry from './components/StudentRegistry';
+import StudentPortal from './components/StudentPortal';
 import TeacherPortal from './components/TeacherPortal';
-import Results from './components/Results';
+import AdminPortal from './components/AdminPortal';
+import Home from './components/Home';
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('student'); // 'student', 'teacher', 'results'
-  const [theme, setTheme] = useState('light');
+  const [currentPage, setCurrentPage] = useState('home'); // 'home', 'student', 'teacher', 'results'
+  const [theme, setTheme] = useState('dark');
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
@@ -16,29 +17,42 @@ function App() {
 
   const renderPage = () => {
     switch (currentPage) {
+      case 'home':
+        return <Home onNavigate={setCurrentPage} />;
       case 'student':
-        return <StudentRegistry />;
+        return <StudentPortal />;
       case 'teacher':
         return <TeacherPortal />;
-      case 'results':
-        return <Results />;
+      case 'admin':
+        return <AdminPortal />;
       default:
-        return <StudentRegistry />;
+        return <Home onNavigate={setCurrentPage} />;
     }
   };
 
   return (
     <div>
       <header>
-        <div className="logo">
-          <div className="title">Student Management System</div>
+        <div className="logo" onClick={() => setCurrentPage('home')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <img
+            src="https://digitallearning.eletsonline.com/wp-content/uploads/2020/07/Kendriya-Vidyalaya-Sangathan.jpg"
+            alt="KVS Logo"
+            style={{ height: '50px', width: 'auto', borderRadius: '50%' }}
+          />
+          <div className="title">Kendriya Vidyalaya Kanpur Cantt</div>
         </div>
         <nav>
+          <button
+            className={`nav-btn ${currentPage === 'home' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('home')}
+          >
+            Home
+          </button>
           <button
             className={`nav-btn ${currentPage === 'student' ? 'active' : ''}`}
             onClick={() => setCurrentPage('student')}
           >
-            Student Registration
+            Student Portal
           </button>
           <button
             className={`nav-btn ${currentPage === 'teacher' ? 'active' : ''}`}
@@ -47,10 +61,10 @@ function App() {
             Teacher Portal
           </button>
           <button
-            className={`nav-btn ${currentPage === 'results' ? 'active' : ''}`}
-            onClick={() => setCurrentPage('results')}
+            className={`nav-btn ${currentPage === 'admin' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('admin')}
           >
-            Results
+            Admin Login
           </button>
           <button
             onClick={toggleTheme}
@@ -75,6 +89,10 @@ function App() {
 
       <footer>
         &copy; {new Date().getFullYear()} Student Management System — All rights reserved
+        <br />
+        <small style={{ marginTop: '0.5rem', display: 'block', color: 'var(--muted)' }}>
+          Contact: school@kv.com | <a href="#" style={{ color: 'var(--muted)' }}>Privacy Policy</a>
+        </small>
       </footer>
     </div>
   );

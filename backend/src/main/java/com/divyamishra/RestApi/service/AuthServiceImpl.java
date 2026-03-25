@@ -54,6 +54,15 @@ public class AuthServiceImpl implements AuthService {
             Map<String, Object> claims = new HashMap<>();
             claims.put("role", user.getRole().name());
             claims.put("userId", user.getId());
+            if (user.getSubjectCode() != null) {
+                claims.put("subjectCode", user.getSubjectCode());
+            }
+            if (user.getClassTeacherOf() != null) {
+                claims.put("classTeacherOf", user.getClassTeacherOf());
+            }
+            if (user.getAssignedClasses() != null) {
+                claims.put("assignedClasses", user.getAssignedClasses());
+            }
 
             String token = jwtUtil.generateToken(user.getUsername(), claims);
 
@@ -99,15 +108,38 @@ public class AuthServiceImpl implements AuthService {
 
             newUser.setEnabled(true);
 
+            if (registerRequest.getSubjectCode() != null && !registerRequest.getSubjectCode().isEmpty()) {
+                newUser.setSubjectCode(registerRequest.getSubjectCode());
+            }
+
+            if (registerRequest.getClassTeacherOf() != null && !registerRequest.getClassTeacherOf().isEmpty()) {
+                newUser.setClassTeacherOf(registerRequest.getClassTeacherOf());
+            }
+
+            if (registerRequest.getAssignedClasses() != null && !registerRequest.getAssignedClasses().isEmpty()) {
+                newUser.setAssignedClasses(registerRequest.getAssignedClasses());
+            }
+
+            // Save after setting all properties
             User savedUser = userRepository.save(newUser);
 
             Map<String, Object> claims = new HashMap<>();
             claims.put("role", savedUser.getRole().name());
             claims.put("userId", savedUser.getId());
+            if (savedUser.getSubjectCode() != null) {
+                claims.put("subjectCode", savedUser.getSubjectCode());
+            }
+            if (savedUser.getClassTeacherOf() != null) {
+                claims.put("classTeacherOf", savedUser.getClassTeacherOf());
+            }
+            if (savedUser.getAssignedClasses() != null) {
+                claims.put("assignedClasses", savedUser.getAssignedClasses());
+            }
 
             String token = jwtUtil.generateToken(savedUser.getUsername(), claims);
 
-            return new AuthResponseDto(token, "Registration successful", savedUser.getUsername(), savedUser.getRole().name());
+            return new AuthResponseDto(token, "Registration successful", savedUser.getUsername(),
+                    savedUser.getRole().name());
         } catch (Exception e) {
             throw new RuntimeException("Registration failed: " + e.getMessage());
         }
@@ -136,5 +168,25 @@ public class AuthServiceImpl implements AuthService {
     public void logout(String token) {
         // Token-based logout (add token to blacklist if using Redis)
         // For stateless JWT, logout is handled on client side by removing token
+    }
+
+    @Override
+    public boolean hasTeachers() {
+        return userRepository.countByRole(Role.TEACHER) > 0;
+    }
+
+    @Override
+    public java.util.List<com.divyamishra.RestApi.dto.UserDto> getAllUsers() {
+        return userRepository.findAll().stream().map(user -> {
+            com.divyamishra.RestApi.dto.UserDto dto = new com.divyamishra.RestApi.dto.UserDto();
+            dto.setId(user.getId());
+            dto.setUsername(user.getUsername());
+            dto.setEmail(user.getEmail());
+            dto.setRole(user.getRole() != null ? user.getRole().name() : "N/A");
+            dto.setSubjectCode(user.getSubjectCode());
+            dto.setClassTeacherOf(user.getClassTeacherOf());
+            dto.setAssignedClasses(user.getAssignedClasses());
+            return dto;
+        }).collect(java.util.stream.Collectors.toList());
     }
 }

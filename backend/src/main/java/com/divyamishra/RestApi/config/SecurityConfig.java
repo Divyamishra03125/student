@@ -29,19 +29,20 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf().disable()
-            .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            .and()
-            .authorizeHttpRequests()
+                .csrf().disable()
+                .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .and()
+                .authorizeHttpRequests()
                 .requestMatchers("/api/auth/**", "/h2-console/**").permitAll()
+                .requestMatchers("/api/student/check-result").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/student/**", "/api/subject/**", "/api/marks/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/student/*/number").hasRole("TEACHER")
                 .requestMatchers(HttpMethod.POST, "/api/student/**", "/api/subject/**").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/student/**", "/api/subject/**").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/student/**", "/api/subject/**").authenticated()
                 .anyRequest().authenticated()
-            .and()
-            .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
+                .and()
+                .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
 
         // allow frames for H2 console
         http.headers().frameOptions().disable();

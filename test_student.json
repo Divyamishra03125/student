@@ -1,0 +1,10 @@
+{
+    "name": "Ankit",
+    "email": "ankit@school.com",
+    "studentClass": "12",
+    "studentNumber": "A123",
+    "admissionNumber": "ADM001",
+    "parentName": "Parent",
+    "dob": "2010-01-01",
+    "gender": "Male"
+}

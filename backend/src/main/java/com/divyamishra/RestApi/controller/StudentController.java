@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Collections;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -63,7 +64,8 @@ public class StudentController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<StudentDto> updateStudent(@PathVariable Long id, @Valid @RequestBody AddStudentRequestDto addStudentRequestDto) {
+    public ResponseEntity<StudentDto> updateStudent(@PathVariable Long id,
+            @Valid @RequestBody AddStudentRequestDto addStudentRequestDto) {
         try {
             if (id == null || id <= 0) {
                 return ResponseEntity.badRequest().build();
@@ -99,7 +101,8 @@ public class StudentController {
     }
 
     @PostMapping("/{id}/number")
-    public ResponseEntity<StudentDto> setStudentNumber(@PathVariable Long id, @RequestBody(required = true) java.util.Map<String, String> body) {
+    public ResponseEntity<StudentDto> setStudentNumber(@PathVariable Long id,
+            @RequestBody(required = true) java.util.Map<String, String> body) {
         try {
             if (id == null || id <= 0) {
                 return ResponseEntity.badRequest().build();
@@ -112,6 +115,57 @@ public class StudentController {
 
             StudentDto updated = studentService.setStudentNumber(id, number.trim());
             return ResponseEntity.ok(updated);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @PostMapping("/check-result")
+    public ResponseEntity<?> checkResult(@RequestBody java.util.Map<String, String> body) {
+        try {
+            String name = body.get("name");
+            String rollNo = body.get("rollNo");
+
+            if (name == null || rollNo == null) {
+                return ResponseEntity.badRequest().body(java.util.Map.of("message", "Name and Roll No are required"));
+            }
+
+            StudentDto student = studentService.checkResult(name, rollNo);
+            if (student != null) {
+                return ResponseEntity.ok(student);
+            } else {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(java.util.Collections.singletonMap("message", "Student not found with matching details"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            String msg = e.getMessage() != null ? e.getMessage() : "Unknown error occurred";
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(java.util.Collections.singletonMap("message", msg));
+        }
+    }
+
+    @GetMapping("/classes")
+    public ResponseEntity<List<StudentDto>> getStudentsByClasses(@RequestParam List<String> classes) {
+        try {
+            if (classes == null || classes.isEmpty()) {
+                return ResponseEntity.ok(Collections.emptyList());
+            }
+            List<StudentDto> students = studentService.getStudentsByClasses(classes);
+            return ResponseEntity.ok(students);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/class/{studentClass}")
+    public ResponseEntity<List<StudentDto>> getStudentsByClass(@PathVariable String studentClass) {
+        try {
+            if (studentClass == null || studentClass.trim().isEmpty()) {
+                return ResponseEntity.badRequest().build();
+            }
+            List<StudentDto> students = studentService.getStudentsByClass(studentClass);
+            return ResponseEntity.ok(students);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }

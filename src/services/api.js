@@ -1,12 +1,12 @@
 // src/services/api.js
-const API_BASE_URL = 'http://localhost:8081/api';
+const API_BASE_URL = 'http://localhost:8082/api';
 
 export const authService = {
-  register: (username, email, password, confirmPassword, role) => {
+  register: (username, email, password, confirmPassword, role, subjectCode, classTeacherOf, assignedClasses) => {
     return fetch(`${API_BASE_URL}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, email, password, confirmPassword, role })
+      body: JSON.stringify({ username, email, password, confirmPassword, role, subjectCode, classTeacherOf, assignedClasses })
     }).then(res => res.json());
   },
 
@@ -23,6 +23,16 @@ export const authService = {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${token}` }
     }).then(res => res.json());
+  },
+
+  checkTeachersExist: () => {
+    return fetch(`${API_BASE_URL}/auth/teachers/exists`, { method: 'GET' })
+      .then(res => res.json());
+  },
+
+  getAllUsers: () => {
+    return fetch(`${API_BASE_URL}/auth/users`, { method: 'GET' })
+      .then(res => res.status === 204 ? [] : res.json());
   }
 };
 
@@ -33,6 +43,15 @@ export const studentService = {
 
   getStudentById: (id) => {
     return fetch(`${API_BASE_URL}/student/${id}`, { method: 'GET' }).then(res => res.json());
+  },
+
+  getStudentsByClass: (studentClass) => {
+    return fetch(`${API_BASE_URL}/student/class/${studentClass}`, { method: 'GET' }).then(res => res.json());
+  },
+
+  getStudentsByClasses: (classes) => {
+    const params = classes.map(c => `classes=${c}`).join('&');
+    return fetch(`${API_BASE_URL}/student/classes?${params}`, { method: 'GET' }).then(res => res.json());
   },
 
   createStudent: (student, token) => {
@@ -62,6 +81,34 @@ export const studentService = {
       method: 'DELETE',
       headers: { 'Authorization': `Bearer ${token}` }
     }).then(res => res.status === 204 ? { success: true } : res.json());
+  },
+
+  searchStudents: (query) => {
+    return fetch(`${API_BASE_URL}/student/search?query=${query}`, { method: 'GET' })
+      .then(res => res.json());
+  },
+
+  checkResult: (name, rollNo) => {
+    return fetch(`${API_BASE_URL}/student/check-result`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ name, rollNo })
+    }).then(async res => {
+      let data;
+      try {
+        const text = await res.text();
+        data = text ? JSON.parse(text) : {};
+      } catch (e) {
+        data = {};
+      }
+
+      if (!res.ok) {
+        throw new Error(data.message || `Server error: ${res.status}`);
+      }
+      return data;
+    });
   }
 };
 
@@ -85,15 +132,21 @@ export const subjectService = {
 };
 
 export const marksService = {
-  uploadMarks: (studentId, subjectId, marks, token) => {
+  uploadMarks: (studentId, subjectId, internalMarks, externalMarks, token) => {
     return fetch(`${API_BASE_URL}/marks/upload`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`
       },
-      body: JSON.stringify({ studentId, subjectId, marks })
-    }).then(res => res.json());
+      body: JSON.stringify({ studentId, subjectId, internalMarks, externalMarks })
+    }).then(async res => {
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Failed to upload marks');
+      }
+      return data;
+    });
   },
 
   getMarksByStudent: (studentId) => {

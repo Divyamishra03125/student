@@ -23,18 +23,37 @@ public class MarksController {
 
     @PostMapping("/upload")
     @PreAuthorize("hasRole('TEACHER')")
-    public ResponseEntity<MarksDto> uploadMarks(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> uploadMarks(@RequestBody Map<String, Object> body) {
         try {
             Long studentId = Long.parseLong(body.get("studentId").toString());
             Long subjectId = Long.parseLong(body.get("subjectId").toString());
-            Integer marks = Integer.parseInt(body.get("marks").toString());
+            Integer internalMarks = Integer.parseInt(body.get("internalMarks").toString());
+            Integer externalMarks = Integer.parseInt(body.get("externalMarks").toString());
 
-            MarksDto result = marksService.uploadMarks(studentId, subjectId, marks);
+            // Get authenticated user
+            org.springframework.security.core.Authentication authentication = org.springframework.security.core.context.SecurityContextHolder
+                    .getContext().getAuthentication();
+            String username = authentication.getName();
+
+            // We need to fetch the user to get their subject restriction
+            // Since we don't have direct access to User repo here, we should ideally move
+            // this logic to Service.
+            // However, passing username to service is cleaner.
+
+            MarksDto result = marksService.uploadMarks(studentId, subjectId, internalMarks, externalMarks, username);
             return ResponseEntity.status(HttpStatus.CREATED).body(result);
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
         } catch (NumberFormatException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body(Map.of("message", "Invalid number format"));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            e.printStackTrace(); // Log error
+            String errorMessage = e.getMessage();
+            if (e.getCause() != null) {
+                errorMessage += " | Cause: " + e.getCause().getMessage();
+            }
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", errorMessage));
         }
     }
 

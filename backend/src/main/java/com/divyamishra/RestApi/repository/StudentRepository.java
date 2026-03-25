@@ -15,4 +15,10 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     Optional<Student> findByEmail(String email);
 
     List<Student> findByNameContainingIgnoreCase(String name);
+
+    Optional<Student> findByNameIgnoreCaseAndStudentNumber(String name, String studentNumber);
+
+    List<Student> findByStudentClass(String studentClass);
+
+    List<Student> findByStudentClassIn(List<String> studentClasses);
 }

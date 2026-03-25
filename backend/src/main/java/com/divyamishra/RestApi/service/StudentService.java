@@ -20,4 +20,10 @@ public interface StudentService {
     List<StudentDto> searchStudents(String query);
 
     StudentDto setStudentNumber(Long id, String studentNumber);
+
+    StudentDto checkResult(String name, String rollNo);
+
+    List<StudentDto> getStudentsByClass(String studentClass);
+
+    List<StudentDto> getStudentsByClasses(List<String> studentClasses);
 }

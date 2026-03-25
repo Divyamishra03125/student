@@ -8,7 +8,7 @@ function avatarDataURI(name) {
     .slice(0, 2)
     .map((w) => w[0].toUpperCase())
     .join('') || '?';
-  
+
   const bg = stringToColor(name || '');
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'>
     <rect width='100%' height='100%' rx='999' fill='${bg}'/>
@@ -67,6 +67,7 @@ export default function StudentList({ students, onRefresh, onEdit }) {
             <thead>
               <tr>
                 <th style={{ width: '70px' }}>ID</th>
+                <th style={{ width: '80px' }}>Roll No</th>
                 <th style={{ width: '80px' }}>Avatar</th>
                 <th>Name</th>
                 <th>Email</th>
@@ -77,6 +78,7 @@ export default function StudentList({ students, onRefresh, onEdit }) {
               {students.map((student) => (
                 <tr key={student.id}>
                   <td>{student.id}</td>
+                  <td>{student.studentNumber || '-'}</td>
                   <td className="avatar-cell">
                     <div className="avatar">
                       <img
