@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { studentService, authService } from '../services/api';
 
-export default function AdminPortal() {
+export default function AdminPortal({ onNavigate }) {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [loginData, setLoginData] = useState({ username: '', password: '' });
     const [error, setError] = useState('');
@@ -240,6 +240,16 @@ export default function AdminPortal() {
                 <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '1rem', backgroundColor: '#6366f1', height: '50px' }}>
                     Verify & Grant Access
                 </button>
+                <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+                    <button 
+                        type="button" 
+                        className="btn-link" 
+                        onClick={() => onNavigate('forgot-password')} 
+                        style={{ background: 'none', border: 'none', color: '#6366f1', textDecoration: 'underline', cursor: 'pointer' }}
+                    >
+                        Forgot Password?
+                    </button>
+                </div>
             </form>
         </div>
     );

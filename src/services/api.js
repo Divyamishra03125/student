@@ -33,6 +33,19 @@ export const authService = {
   getAllUsers: () => {
     return fetch(`${API_BASE_URL}/auth/users`, { method: 'GET' })
       .then(res => res.status === 204 ? [] : res.json());
+  },
+  resetPassword: (username, email, newPassword) => {
+    return fetch(`${API_BASE_URL}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, newPassword })
+    }).then(async res => {
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || 'Failed to reset password');
+      }
+      return res.text();
+    });
   }
 };
 

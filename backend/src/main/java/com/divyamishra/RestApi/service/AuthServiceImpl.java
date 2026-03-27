@@ -189,4 +189,26 @@ public class AuthServiceImpl implements AuthService {
             return dto;
         }).collect(java.util.stream.Collectors.toList());
     }
+
+    @Override
+    public void resetPassword(com.divyamishra.RestApi.dto.ResetPasswordDto resetPasswordDto) {
+        if (resetPasswordDto == null || resetPasswordDto.getUsername() == null || resetPasswordDto.getEmail() == null) {
+            throw new IllegalArgumentException("Username and email are required");
+        }
+
+        Optional<User> userOptional = userRepository.findByUsername(resetPasswordDto.getUsername());
+
+        if (userOptional.isEmpty()) {
+            throw new RuntimeException("User not found");
+        }
+
+        User user = userOptional.get();
+
+        if (!user.getEmail().equalsIgnoreCase(resetPasswordDto.getEmail())) {
+            throw new RuntimeException("Invalid username or email combination");
+        }
+
+        user.setPassword(passwordEncoder.encode(resetPasswordDto.getNewPassword()));
+        userRepository.save(user);
+    }
 }

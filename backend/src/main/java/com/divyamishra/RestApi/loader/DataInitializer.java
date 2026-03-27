@@ -11,12 +11,11 @@ import com.divyamishra.RestApi.repository.SubjectRepository;
 import com.divyamishra.RestApi.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
-@Configuration
+// @Configuration
 public class DataInitializer {
 
     @Bean

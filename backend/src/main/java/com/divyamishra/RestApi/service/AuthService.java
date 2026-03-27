@@ -17,4 +17,6 @@ public interface AuthService {
     boolean hasTeachers();
 
     java.util.List<com.divyamishra.RestApi.dto.UserDto> getAllUsers();
+
+    void resetPassword(com.divyamishra.RestApi.dto.ResetPasswordDto resetPasswordDto);
 }

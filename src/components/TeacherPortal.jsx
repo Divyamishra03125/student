@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { authService, studentService, subjectService, marksService } from '../services/api';
 
-export default function TeacherPortal() {
+export default function TeacherPortal({ onNavigate }) {
   const [view, setView] = useState('login'); // 'login' or 'marks'
   const [loginData, setLoginData] = useState({ username: '', password: '' });
   const [token, setToken] = useState(null);
@@ -475,7 +475,7 @@ export default function TeacherPortal() {
                   type="button"
                   className="btn-link"
                   style={{ fontSize: '0.85rem', color: 'var(--muted)', background: 'none', border: 'none', cursor: 'pointer' }}
-                  onClick={() => alert('Please contact the administrator to reset your password.')}
+                  onClick={() => onNavigate('forgot-password')}
                 >
                   Forgot Password?
                 </button>

@@ -3,6 +3,7 @@ import StudentPortal from './components/StudentPortal';
 import TeacherPortal from './components/TeacherPortal';
 import AdminPortal from './components/AdminPortal';
 import Home from './components/Home';
+import ForgotPassword from './components/ForgotPassword';
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home'); // 'home', 'student', 'teacher', 'results'
@@ -22,9 +23,11 @@ function App() {
       case 'student':
         return <StudentPortal />;
       case 'teacher':
-        return <TeacherPortal />;
+        return <TeacherPortal onNavigate={setCurrentPage} />;
       case 'admin':
-        return <AdminPortal />;
+        return <AdminPortal onNavigate={setCurrentPage} />;
+      case 'forgot-password':
+        return <ForgotPassword onBack={() => setCurrentPage('home')} />;
       default:
         return <Home onNavigate={setCurrentPage} />;
     }
